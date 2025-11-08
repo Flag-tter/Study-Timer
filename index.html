@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Study Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: var(--surface);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .nav-tab:hover {
+            background: var(--surface-light);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .timer-container {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .session-label {
+            margin: 20px 0;
+        }
+
+        .session-label input {
+            background: var(--surface-light);
+            border: 2px solid var(--surface-light);
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--surface-light);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: var(--surface-light);
+            border: 2px solid var(--surface-light);
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .settings-panel {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--surface-light);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        input[type="number"], input[type="text"] {
+            background: var(--surface-light);
+            border: 2px solid var(--surface-light);
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text);
+            width: 80px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background: var(--surface-light);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .task-list {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--surface-light);
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--surface-light);
+        }
+
+        .achievement.unlocked {
+            border-color: var(--success);
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .achievement.locked {
+            opacity: 0.4;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: white;
+        }
+
+        .history-item {
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .focus-mode .timer-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .quote-box {
+            background: var(--surface);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 3rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .level-display {
+            font-size: 1.5rem;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .xp-bar {
+            background: var(--surface-light);
+            border-radius: 10px;
+            height: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .xp-fill {
+            background: linear-gradient(90deg, var(--warning), var(--primary));
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .subject-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .plant-visual {
+            font-size: 4rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <div class="header">
+            <h1>🕒 Ultimate Study Timer</h1>
+            <div class="level-display" id="levelDisplay">Level 1</div>
+            <div class="xp-bar">
+                <div class="xp-fill" id="xpBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('timer')">⏱️ Timer</button>
+            <button class="nav-tab" onclick="switchTab('stats')">📈 Stats</button>
+            <button class="nav-tab" onclick="switchTab('tasks')">📋 Tasks</button>
+            <button class="nav-tab" onclick="switchTab('achievements')">🏆 Achievements</button>
+            <button class="nav-tab" onclick="switchTab('settings')">⚙️ Settings</button>
+        </div>
+
+        <!-- TIMER TAB -->
+        <div id="timer" class="tab-content active">
+            <div class="timer-container">
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="setMode('pomodoro')">🍅 Pomodoro</button>
+                    <button class="mode-btn" onclick="setMode('custom')">⏲️ Custom</button>
+                    <button class="mode-btn" onclick="setMode('stopwatch')">⏱️ Stopwatch</button>
+                </div>
+
+                <div class="session-label">
+                    <input type="text" id="sessionName" placeholder="What are you studying?" />
+                    <div class="color-picker" style="margin-top: 10px;">
+                        <div class="color-option selected" style="background: #6366f1" onclick="selectColor('#6366f1')"></div>
+                        <div class="color-option" style="background: #ef4444" onclick="selectColor('#ef4444')"></div>
+                        <div class="color-option" style="background: #10b981" onclick="selectColor('#10b981')"></div>
+                        <div class="color-option" style="background: #f59e0b" onclick="selectColor('#f59e0b')"></div>
+                        <div class="color-option" style="background: #8b5cf6" onclick="selectColor('#8b5cf6')"></div>
+                        <div class="color-option" style="background: #ec4899" onclick="selectColor('#ec4899')"></div>
+                    </div>
+                </div>
+
+                <div class="timer-display" id="timerDisplay">25:00</div>
+
+                <div id="customDuration" style="display: none; margin: 20px 0;">
+                    <input type="number" id="customMinutes" placeholder="Minutes" min="0" value="25" style="width: 100px;">
+                    <span style="margin: 0 5px;">:</span>
+                    <input type="number" id="customSeconds" placeholder="Seconds" min="0" max="59" value="0" style="width: 100px;">
+                </div>
+
+                <div class="timer-controls">
+                    <button class="btn btn-success" id="startBtn" onclick="startTimer()">▶️ Start</button>
+                    <button class="btn btn-secondary" id="pauseBtn" onclick="pauseTimer()" style="display: none;">⏸️ Pause</button>
+                    <button class="btn btn-danger" onclick="resetTimer()">🔄 Reset</button>
+                    <button class="btn btn-secondary" onclick="toggleFocusMode()">🎯 Focus Mode</button>
+                </div>
+
+                <div class="quote-box" id="quoteBox"></div>
+            </div>
+
+            <div class="settings-panel">
+                <h3>Quick Settings</h3>
+                <div class="setting-row">
+                    <label>Work Duration (min)</label>
+                    <input type="number" id="workDuration" value="25" min="1">
+                </div>
+                <div class="setting-row">
+                    <label>Break Duration (min)</label>
+                    <input type="number" id="breakDuration" value="5" min="1">
+                </div>
+                <div class="setting-row">
+                    <label>Auto-start next session</label>
+                    <input type="checkbox" id="autoStart">
+                </div>
+                <div class="setting-row">
+                    <label>Sound alerts</label>
+                    <input type="checkbox" id="soundAlerts" checked>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div id="stats" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Today</div>
+                    <div class="stat-value" id="todayMinutes">0</div>
+                    <div class="stat-label">minutes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">This Week</div>
+                    <div class="stat-value" id="weekMinutes">0</div>
+                    <div class="stat-label">minutes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Streak</div>
+                    <div class="stat-value" id="streakDays">0</div>
+                    <div class="stat-label">days 🔥</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Sessions</div>
+                    <div class="stat-value" id="totalSessions">0</div>
+                    <div class="stat-label">completed</div>
+                </div>
+            </div>
+
+            <div class="settings-panel">
+                <h3>Daily Goal</h3>
+                <div class="setting-row">
+                    <label>Target (minutes/day)</label>
+                    <input type="number" id="dailyGoal" value="120" min="1">
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="goalProgress" style="width: 0%"></div>
+                </div>
+                <div style="text-align: center; margin-top: 10px;">
+                    <span id="goalText">0 / 120 minutes</span>
+                </div>
+            </div>
+
+            <div class="plant-visual" id="plantVisual">🌱</div>
+
+            <div class="settings-panel">
+                <h3>Session History</h3>
+                <div id="historyList"></div>
+                <button class="btn btn-secondary" onclick="clearHistory()" style="margin-top: 10px;">Clear History</button>
+            </div>
+
+            <div class="settings-panel">
+                <h3>Subject Breakdown</h3>
+                <div id="subjectBreakdown"></div>
+            </div>
+        </div>
+
+        <!-- TASKS TAB -->
+        <div id="tasks" class="tab-content">
+            <div class="task-list">
+                <h3>Study Tasks</h3>
+                <div style="display: flex; gap: 10px; margin: 20px 0;">
+                    <input type="text" id="newTaskName" placeholder="Task name" style="flex: 1; width: auto;">
+                    <input type="number" id="newTaskTime" placeholder="Est. minutes" min="1" style="width: 120px;">
+                    <button class="btn" onclick="addTask()">➕ Add</button>
+                </div>
+                <div id="tasksList"></div>
+            </div>
+
+            <div class="task-list" style="margin-top: 20px;">
+                <h3>Subjects</h3>
+                <div style="display: flex; gap: 10px; margin: 20px 0;">
+                    <input type="text" id="newSubject" placeholder="Subject name" style="flex: 1; width: auto;">
+                    <button class="btn" onclick="addSubject()">➕ Add</button>
+                </div>
+                <div id="subjectsList"></div>
+            </div>
+        </div>
+
+        <!-- ACHIEVEMENTS TAB -->
+        <div id="achievements" class="tab-content">
+            <div class="settings-panel">
+                <h3>🏆 Your Achievements</h3>
+                <div class="achievement-grid" id="achievementGrid"></div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="settings" class="tab-content">
+            <div class="settings-panel">
+                <h3>Theme</h3>
+                <div class="setting-row">
+                    <button class="btn" onclick="setTheme('dark')">🌙 Dark</button>
+                    <button class="btn" onclick="setTheme('light')">☀️ Light</button>
+                    <button class="btn" onclick="setTheme('blue')">💙 Blue</button>
+                    <button class="btn" onclick="setTheme('purple')">💜 Purple</button>
+                </div>
+            </div>
+
+            <div class="settings-panel">
+                <h3>Data Management</h3>
+                <div class="setting-row">
+                    <button class="btn" onclick="exportData()">📤 Export Data</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 Import Data</button>
+                    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)">
+                </div>
+                <button class="btn btn-danger" onclick="resetAllData()" style="margin-top: 10px;">⚠️ Reset All Data</button>
+            </div>
+
+            <div class="settings-panel">
+                <h3>Sound Presets</h3>
+                <div class="setting-row">
+                    <label>Notification Sound</label>
+                    <select id="soundPreset" style="background: var(--surface-light); color: var(--text); padding: 8px; border-radius: 6px; border: none;">
+                        <option value="beep">Beep</option>
+                        <option value="chime">Chime</option>
+                        <option value="bell">Bell</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for notifications -->
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Session Complete!</h2>
+            <p id="modalMessage"></p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="btn" onclick="closeModal()">Close</button>
+                <button class="btn btn-success" id="modalActionBtn">Start Break</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let timer = null;
+        let timeRemaining = 1500; // 25 minutes in seconds
+        let isRunning = false;
+        let currentMode = 'pomodoro';
+        let isBreak = false;
+        let selectedColor = '#6366f1';
+        let startTime = null;
+        let focusMode = false;
+
+        // Data structure
+        const data = {
+            sessions: [],
+            tasks: [],
+            subjects: [],
+            achievements: [],
+            settings: {
+                workDuration: 25,
+                breakDuration: 5,
+                autoStart: false,
+                soundAlerts: true,
+                dailyGoal: 120,
+                theme: 'dark'
+            },
+            stats: {
+                totalMinutes: 0,
+                level: 1,
+                xp: 0
+            }
+        };
+
+        // Achievements definition
+        const achievementsList = [
+            { id: 'first', icon: '🎯', name: 'First Session', desc: 'Complete your first study session', requirement: 1 },
+            { id: '5hours', icon: '⏰', name: '5 Hours', desc: 'Study for 5 hours total', requirement: 300 },
+            { id: '10hours', icon: '📚', name: '10 Hours', desc: 'Study for 10 hours total', requirement: 600 },
+            { id: 'streak3', icon: '🔥', name: '3-Day Streak', desc: 'Study 3 days in a row', requirement: 3 },
+            { id: 'streak7', icon: '⭐', name: 'Week Warrior', desc: 'Study 7 days in a row', requirement: 7 },
+            { id: 'marathon', icon: '🏃', name: 'Marathon', desc: 'Complete a 2-hour session', requirement: 120 },
+            { id: 'earlybird', icon: '🐦', name: 'Early Bird', desc: 'Start a session before 7 AM', requirement: 1 },
+            { id: 'nightowl', icon: '🦉', name: 'Night Owl', desc: 'Study after 10 PM', requirement: 1 }
+        ];
+
+        // Motivational quotes
+        const quotes = [
+            "Success is the sum of small efforts repeated day in and day out.",
+            "The expert in anything was once a beginner.",
+            "Don't watch the clock; do what it does. Keep going.",
+            "Study while others are sleeping; work while others are loafing.",
+            "The beautiful thing about learning is that nobody can take it away from you.",
+            "Education is the passport to the future.",
+            "Learning is not attained by chance, it must be sought for with ardor.",
+            "The capacity to learn is a gift; the ability to learn is a skill.",
+            "Push yourself, because no one else is going to do it for you.",
+            "Great things never come from comfort zones."
+        ];
+
+        // Initialize
+        function init() {
+            loadData();
+            updateDisplay();
+            updateStats();
+            renderTasks();
+            renderSubjects();
+            renderAchievements();
+            showRandomQuote();
+            checkStreak();
+            updateLevelDisplay();
+            applyTheme();
+            
+            // Load settings
+            document.getElementById('workDuration').value = data.settings.workDuration;
+            document.getElementById('breakDuration').value = data.settings.breakDuration;
+            document.getElementById('autoStart').checked = data.settings.autoStart;
+            document.getElementById('soundAlerts').checked = data.settings.soundAlerts;
+            document.getElementById('dailyGoal').value = data.settings.dailyGoal;
+        }
+
+        // Timer functions
+        function setMode(mode) {
+            currentMode = mode;
+            resetTimer();
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'custom') {
+                document.getElementById('customDuration').style.display = 'block';
+            } else {
+                document.getElementById('customDuration').style.display = 'none';
+            }
+            
+            if (mode === 'stopwatch') {
+                timeRemaining = 0;
+            } else if (mode === 'pomodoro') {
+                timeRemaining = data.settings.workDuration * 60;
+            } else {
+                const minutes = parseInt(document.getElementById('customMinutes').value) || 0;
+                const seconds = parseInt(document.getElementById('customSeconds').value) || 0;
+                timeRemaining = (minutes * 60) + seconds;
+            }
+            
+            updateDisplay();
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            startTime = Date.now();
+            
+            if (currentMode === 'custom') {
+                const minutes = parseInt(document.getElementById('customMinutes').value) || 0;
+                const seconds = parseInt(document.getElementById('customSeconds').value) || 0;
+                timeRemaining = (minutes * 60) + seconds;
+            }
+            
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'inline-block';
+            
+            timer = setInterval(() => {
+                if (currentMode === 'stopwatch') {
+                    timeRemaining++;
+                } else {
+                    timeRemaining--;
+                    
+                    if (timeRemaining <= 0) {
+                        completeSession();
+                    }
+                }
+                updateDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timer);
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            isBreak = false;
+            
+            if (currentMode === 'stopwatch') {
+                timeRemaining = 0;
+            } else if (currentMode === 'pomodoro') {
+                timeRemaining = data.settings.workDuration * 60;
+            } else {
+                const minutes = parseInt(document.getElementById('customMinutes').value) || 0;
+                const seconds = parseInt(document.getElementById('customSeconds').value) || 0;
+                timeRemaining = (minutes * 60) + seconds;
+            }
+            
+            updateDisplay();
+        }
+
+        function completeSession() {
+            pauseTimer();
+            
+            const sessionName = document.getElementById('sessionName').value || 'Untitled Session';
+            const duration = currentMode === 'stopwatch' ? 
+                Math.floor(timeRemaining / 60) : 
+                (currentMode === 'pomodoro' ? data.settings.workDuration : parseInt(document.getElementById('customMinutes').value));
+            
+            // Save session
+            const session = {
+                name: sessionName,
+                duration: duration,
+                color: selectedColor,
+                date: new Date().toISOString(),
+                timestamp: Date.now()
+            };
+            
+            data.sessions.push(session);
+            data.stats.totalMinutes += duration;
+            
+            // Add XP
+            addXP(duration);
+            
+            // Check achievements
+            checkAchievements();
+            
+            saveData();
+            updateStats();
+            renderHistory();
+            
+            // Play sound
+            if (data.settings.soundAlerts) {
+                playSound();
+            }
+            
+            // Show modal
+            if (!isBreak) {
+                showModal('Session Complete! 🎉', 
+                    `You studied for ${duration} minutes. Great work!`,
+                    'Start Break',
+                    startBreak);
+            } else {
+                showModal('Break Complete!', 
+                    'Ready to get back to studying?',
+                    'Start Session',
+                    () => {
+                        closeModal();
+                        isBreak = false;
+                        resetTimer();
+                        if (data.settings.autoStart) {
+                            startTimer();
+                        }
+                    });
+            }
+        }
+
+        function startBreak() {
+            closeModal();
+            isBreak = true;
+            timeRemaining = data.settings.breakDuration * 60;
+            updateDisplay();
+            if (data.settings.autoStart) {
+                startTimer();
+            }
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(Math.abs(timeRemaining) / 60);
+            const seconds = Math.abs(timeRemaining) % 60;
+            const sign = currentMode === 'stopwatch' && timeRemaining < 0 ? '-' : '';
+            document.getElementById('timerDisplay').textContent = 
+                `${sign}${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function toggleFocusMode() {
+            focusMode = !focusMode;
+            if (focusMode) {
+                document.querySelector('.app-container').classList.add('focus-mode');
+                document.querySelectorAll('.nav-tabs, .settings-panel, .quote-box').forEach(el => el.style.display = 'none');
+            } else {
+                document.querySelector('.app-container').classList.remove('focus-mode');
+                document.querySelectorAll('.nav-tabs, .settings-panel, .quote-box').forEach(el => el.style.display = '');
+            }
+        }
+
+        // Stats functions
+        function updateStats() {
+            // Today's minutes
+            const today = new Date().toDateString();
+            const todayMinutes = data.sessions
+                .filter(s => new Date(s.date).toDateString() === today)
+                .reduce((sum, s) => sum + s.duration, 0);
+            
+            document.getElementById('todayMinutes').textContent = todayMinutes;
+            
+            // This week's minutes
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            const weekMinutes = data.sessions
+                .filter(s => new Date(s.date) > weekAgo)
+                .reduce((sum, s) => sum + s.duration, 0);
+            
+            document.getElementById('weekMinutes').textContent = weekMinutes;
+            
+            // Total sessions
+            document.getElementById('totalSessions').textContent = data.sessions.length;
+            
+            // Daily goal progress
+            const goalMinutes = parseInt(document.getElementById('dailyGoal').value);
+            const progress = Math.min((todayMinutes / goalMinutes) * 100, 100);
+            document.getElementById('goalProgress').style.width = progress + '%';
+            document.getElementById('goalText').textContent = `${todayMinutes} / ${goalMinutes} minutes`;
+            
+            // Update plant visual based on total time
+            updatePlantVisual();
+            
+            // Render history
+            renderHistory();
+            
+            // Update subject breakdown
+            updateSubjectBreakdown();
+        }
+
+        function updatePlantVisual() {
+            const totalHours = data.stats.totalMinutes / 60;
+            let plant = '🌱';
+            
+            if (totalHours >= 50) plant = '🌳';
+            else if (totalHours >= 30) plant = '🌲';
+            else if (totalHours >= 15) plant = '🌿';
+            else if (totalHours >= 5) plant = '🪴';
+            
+            document.getElementById('plantVisual').textContent = plant;
+        }
+
+        function checkStreak() {
+            const dates = data.sessions.map(s => new Date(s.date).toDateString());
+            const uniqueDates = [...new Set(dates)].sort((a, b) => new Date(b) - new Date(a));
+            
+            let streak = 0;
+            const today = new Date().toDateString();
+            
+            if (uniqueDates.length > 0 && uniqueDates[0] === today) {
+                streak = 1;
+                for (let i = 1; i < uniqueDates.length; i++) {
+                    const prevDate = new Date(uniqueDates[i - 1]);
+                    const currDate = new Date(uniqueDates[i]);
+                    const diffDays = Math.floor((prevDate - currDate) / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays === 1) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            
+            document.getElementById('streakDays').textContent = streak;
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            const recentSessions = data.sessions.slice(-10).reverse();
+            
+            if (recentSessions.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: var(--text-dim);">No sessions yet</p>';
+                return;
+            }
+            
+            historyList.innerHTML = recentSessions.map(session => `
+                <div class="history-item">
+                    <div>
+                        <div style="font-weight: bold;">${session.name}</div>
+                        <div style="color: var(--text-dim); font-size: 0.9rem;">
+                            ${new Date(session.date).toLocaleString()} • ${session.duration} min
+                        </div>
+                    </div>
+                    <div style="width: 20px; height: 20px; background: ${session.color}; border-radius: 50%;"></div>
+                </div>
+            `).join('');
+        }
+
+        function updateSubjectBreakdown() {
+            const subjectTimes = {};
+            
+            data.sessions.forEach(session => {
+                const subject = session.name.split('-')[0].trim() || 'Other';
+                subjectTimes[subject] = (subjectTimes[subject] || 0) + session.duration;
+            });
+            
+            const breakdown = document.getElementById('subjectBreakdown');
+            const entries = Object.entries(subjectTimes).sort((a, b) => b[1] - a[1]);
+            
+            if (entries.length === 0) {
+                breakdown.innerHTML = '<p style="text-align: center; color: var(--text-dim);">No data yet</p>';
+                return;
+            }
+            
+            const total = entries.reduce((sum, [_, time]) => sum + time, 0);
+            
+            breakdown.innerHTML = entries.map(([subject, time]) => {
+                const percentage = ((time / total) * 100).toFixed(1);
+                return `
+                    <div style="margin: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${subject}</span>
+                            <span>${time} min (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all session history?')) {
+                data.sessions = [];
+                saveData();
+                updateStats();
+            }
+        }
+
+        // Tasks functions
+        function addTask() {
+            const name = document.getElementById('newTaskName').value.trim();
+            const time = parseInt(document.getElementById('newTaskTime').value) || 0;
+            
+            if (!name) return;
+            
+            data.tasks.push({
+                id: Date.now(),
+                name: name,
+                estimatedTime: time,
+                completed: false
+            });
+            
+            document.getElementById('newTaskName').value = '';
+            document.getElementById('newTaskTime').value = '';
+            
+            saveData();
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const task = data.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            data.tasks = data.tasks.filter(t => t.id !== id);
+            saveData();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            
+            if (data.tasks.length === 0) {
+                tasksList.innerHTML = '<p style="text-align: center; color: var(--text-dim); margin: 20px 0;">No tasks yet</p>';
+                return;
+            }
+            
+            tasksList.innerHTML = data.tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+                    <div style="flex: 1;">
+                        <div>${task.name}</div>
+                        ${task.estimatedTime ? `<div style="color: var(--text-dim); font-size: 0.9rem;">${task.estimatedTime} min</div>` : ''}
+                    </div>
+                    <button class="btn btn-danger" style="padding: 8px 15px;" onclick="deleteTask(${task.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addSubject() {
+            const name = document.getElementById('newSubject').value.trim();
+            if (!name) return;
+            
+            data.subjects.push({
+                id: Date.now(),
+                name: name,
+                color: selectedColor
+            });
+            
+            document.getElementById('newSubject').value = '';
+            saveData();
+            renderSubjects();
+        }
+
+        function deleteSubject(id) {
+            data.subjects = data.subjects.filter(s => s.id !== id);
+            saveData();
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const subjectsList = document.getElementById('subjectsList');
+            
+            if (data.subjects.length === 0) {
+                subjectsList.innerHTML = '<p style="text-align: center; color: var(--text-dim); margin: 20px 0;">No subjects yet</p>';
+                return;
+            }
+            
+            subjectsList.innerHTML = data.subjects.map(subject => `
+                <div class="subject-tag" style="background: ${subject.color}; display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 10px 0;">
+                    <span>${subject.name}</span>
+                    <button onclick="deleteSubject(${subject.id})" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem; margin-left: 10px;">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Achievements
+        function checkAchievements() {
+            achievementsList.forEach(achievement => {
+                if (data.achievements.includes(achievement.id)) return;
+                
+                let unlock = false;
+                
+                if (achievement.id === 'first' && data.sessions.length >= 1) unlock = true;
+                if (achievement.id === '5hours' && data.stats.totalMinutes >= 300) unlock = true;
+                if (achievement.id === '10hours' && data.stats.totalMinutes >= 600) unlock = true;
+                
+                const streak = parseInt(document.getElementById('streakDays').textContent);
+                if (achievement.id === 'streak3' && streak >= 3) unlock = true;
+                if (achievement.id === 'streak7' && streak >= 7) unlock = true;
+                
+                const lastSession = data.sessions[data.sessions.length - 1];
+                if (lastSession) {
+                    if (achievement.id === 'marathon' && lastSession.duration >= 120) unlock = true;
+                    
+                    const hour = new Date(lastSession.date).getHours();
+                    if (achievement.id === 'earlybird' && hour < 7) unlock = true;
+                    if (achievement.id === 'nightowl' && hour >= 22) unlock = true;
+                }
+                
+                if (unlock) {
+                    data.achievements.push(achievement.id);
+                    showAchievementNotification(achievement);
+                }
+            });
+            
+            saveData();
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievementGrid');
+            
+            grid.innerHTML = achievementsList.map(achievement => {
+                const unlocked = data.achievements.includes(achievement.id);
+                return `
+                    <div class="achievement ${unlocked ? 'unlocked' : 'locked'}">
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <div style="font-weight: bold; margin: 5px 0;">${achievement.name}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-dim);">${achievement.desc}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showAchievementNotification(achievement) {
+            showModal('🎉 Achievement Unlocked!', 
+                `${achievement.icon} ${achievement.name}: ${achievement.desc}`,
+                'Awesome!',
+                closeModal);
+        }
+
+        // XP and Leveling
+        function addXP(minutes) {
+            const xpGained = minutes * 10;
+            data.stats.xp += xpGained;
+            
+            const xpForNextLevel = data.stats.level * 1000;
+            
+            if (data.stats.xp >= xpForNextLevel) {
+                data.stats.level++;
+                data.stats.xp -= xpForNextLevel;
+                showModal('🎊 Level Up!', 
+                    `You've reached Level ${data.stats.level}! Keep up the great work!`,
+                    'Amazing!',
+                    closeModal);
+            }
+            
+            updateLevelDisplay();
+            saveData();
+        }
+
+        function updateLevelDisplay() {
+            document.getElementById('levelDisplay').textContent = `Level ${data.stats.level}`;
+            
+            const xpForNextLevel = data.stats.level * 1000;
+            const progress = (data.stats.xp / xpForNextLevel) * 100;
+            document.getElementById('xpBar').style.width = progress + '%';
+        }
+
+        // UI functions
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'stats') {
+                updateStats();
+            }
+        }
+
+        function showModal(title, message, actionText, actionFunc) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalActionBtn').textContent = actionText;
+            document.getElementById('modalActionBtn').onclick = actionFunc;
+            document.getElementById('notificationModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('notificationModal').classList.remove('active');
+        }
+
+        function showRandomQuote() {
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteBox').textContent = `"${quote}"`;
+        }
+
+        // Theme functions
+        function setTheme(theme) {
+            const root = document.documentElement;
+            
+            if (theme === 'light') {
+                root.style.setProperty('--bg', '#f1f5f9');
+                root.style.setProperty('--surface', '#ffffff');
+                root.style.setProperty('--surface-light', '#e2e8f0');
+                root.style.setProperty('--text', '#0f172a');
+                root.style.setProperty('--text-dim', '#475569');
+            } else if (theme === 'blue') {
+                root.style.setProperty('--primary', '#3b82f6');
+                root.style.setProperty('--primary-dark', '#2563eb');
+            } else if (theme === 'purple') {
+                root.style.setProperty('--primary', '#8b5cf6');
+                root.style.setProperty('--primary-dark', '#7c3aed');
+            } else {
+                root.style.setProperty('--bg', '#0f172a');
+                root.style.setProperty('--surface', '#1e293b');
+                root.style.setProperty('--surface-light', '#334155');
+                root.style.setProperty('--text', '#f1f5f9');
+                root.style.setProperty('--text-dim', '#94a3b8');
+                root.style.setProperty('--primary', '#6366f1');
+                root.style.setProperty('--primary-dark', '#4f46e5');
+            }
+            
+            data.settings.theme = theme;
+            saveData();
+        }
+
+        function applyTheme() {
+            setTheme(data.settings.theme);
+        }
+
+        // Sound
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Data management
+        function saveData() {
+            localStorage.setItem('studyTimerData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('studyTimerData');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(data, loaded);
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `study-timer-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    Object.assign(data, imported);
+                    saveData();
+                    init();
+                    alert('Data imported successfully!');
+                } catch (error) {
+                    alert('Error importing data. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllData() {
+            if (confirm('Are you sure? This will delete ALL your data permanently!')) {
+                localStorage.removeItem('studyTimerData');
+                location.reload();
+            }
+        }
+
+        // Save settings when changed
+        document.getElementById('workDuration').addEventListener('change', (e) => {
+            data.settings.workDuration = parseInt(e.target.value);
+            saveData();
+            if (currentMode === 'pomodoro' && !isRunning) {
+                timeRemaining = data.settings.workDuration * 60;
+                updateDisplay();
+            }
+        });
+
+        document.getElementById('breakDuration').addEventListener('change', (e) => {
+            data.settings.breakDuration = parseInt(e.target.value);
+            saveData();
+        });
+
+        document.getElementById('autoStart').addEventListener('change', (e) => {
+            data.settings.autoStart = e.target.checked;
+            saveData();
+        });
+
+        document.getElementById('soundAlerts').addEventListener('change', (e) => {
+            data.settings.soundAlerts = e.target.checked;
+            saveData();
+        });
+
+        document.getElementById('dailyGoal').addEventListener('change', (e) => {
+            data.settings.dailyGoal = parseInt(e.target.value);
+            saveData();
+            updateStats();
+        });
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
